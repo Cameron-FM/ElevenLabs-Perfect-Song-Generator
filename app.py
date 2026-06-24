@@ -6,6 +6,8 @@ from spotify_client import get_oauth, get_spotify, get_top_tracks, get_top_artis
 
 from reccobeats_client import get_audio_features
 
+from taste_profile import build_taste_profile
+
 load_dotenv()  # load keys from .env before we use them
 
 app = Flask(__name__)
@@ -46,7 +48,11 @@ def result():
     for t in tracks:
         t["features"] = features.get(t["id"])
 
-    return render_template("result.html", profile=profile, tracks=tracks, artists=artists)
+    taste = build_taste_profile(profile, tracks, artists)
+
+    return render_template(
+        "result.html", profile=profile, tracks=tracks, artists=artists, taste=taste
+    )
 
 
 if __name__ == "__main__":

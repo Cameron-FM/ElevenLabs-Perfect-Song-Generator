@@ -34,5 +34,18 @@
       <li><strong>{{ a.name }}</strong>{% if a.genres %} — {{ a.genres | join(", ") }}{% endif %}</li>
     {% endfor %}
   </ul>
+
+  <h2>Your Taste Profile</h2>
+  <ul>
+    <li><strong>Top genres:</strong> {{ taste.top_genres | join(", ") if taste.top_genres else "—" }}</li>
+    <li><strong>Eras:</strong> {{ taste.eras | join(", ") if taste.eras else "—" }}</li>
+    <li><strong>Average audio features:</strong>
+      <ul>
+        {% for name, value in taste.audio_feature_averages.items() %}
+          <li>{{ name }}: {{ value }}</li>
+        {% endfor %}
+      </ul>
+    </li>
+  </ul>
 </body>
 </html>
