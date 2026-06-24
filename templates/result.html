@@ -11,5 +11,20 @@
   {% endif %}
   <p>Spotify user ID: {{ profile.id }}</p>
   <p><small>Profile data provided by Spotify.</small></p>
+  
+  <h2>Your Top Tracks</h2>
+  <ol>
+    {% for t in tracks %}
+      <li>{{ t.name }} — {{ t.artists | join(", ") }}
+          <small>({{ t.release_date[:4] }})</small></li>
+    {% endfor %}
+  </ol>
+
+  <h2>Your Top Artists & Genres</h2>
+  <ul>
+    {% for a in artists %}
+      <li><strong>{{ a.name }}</strong>{% if a.genres %} — {{ a.genres | join(", ") }}{% endif %}</li>
+    {% endfor %}
+  </ul>
 </body>
 </html>

@@ -2,7 +2,7 @@ import os
 from dotenv import load_dotenv
 from flask import Flask, render_template, redirect, url_for, request
 
-from spotify_client import get_oauth, get_spotify
+from spotify_client import get_oauth, get_spotify, get_top_tracks, get_top_artists
 
 load_dotenv()  # load keys from .env before we use them
 
@@ -35,8 +35,10 @@ def result():
     sp = get_spotify()
     if sp is None:
         return redirect(url_for("index"))  # not logged in
-    profile = sp.current_user()  # GET /me
-    return render_template("result.html", profile=profile)
+    profile = sp.current_user()
+    tracks = get_top_tracks(sp)
+    artists = get_top_artists(sp)
+    return render_template("result.html", profile=profile, tracks=tracks, artists=artists)
 
 
 if __name__ == "__main__":
