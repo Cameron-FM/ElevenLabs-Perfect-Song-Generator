@@ -1,0 +1,20 @@
+# Secrets — never commit
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Spotipy OAuth token cache
+.cache
+
+# Generated audio output
+generated/
+smoke_test.mp3
+
+# Local editor/assistant settings
+.claude/
+
+# Flask dev server log
+flask_run.log
