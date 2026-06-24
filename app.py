@@ -5,8 +5,8 @@ from flask import Flask, render_template, redirect, url_for, request
 from spotify_client import get_oauth, get_spotify, get_top_tracks, get_top_artists
 
 from reccobeats_client import get_audio_features
-
 from taste_profile import build_taste_profile
+from prompt_builder import build_music_prompt
 
 load_dotenv()  # load keys from .env before we use them
 
@@ -49,9 +49,12 @@ def result():
         t["features"] = features.get(t["id"])
 
     taste = build_taste_profile(profile, tracks, artists)
+    music_prompt = build_music_prompt(taste)
 
     return render_template(
-        "result.html", profile=profile, tracks=tracks, artists=artists, taste=taste
+        "result.html",
+        profile=profile, tracks=tracks, artists=artists,
+        taste=taste, music_prompt=music_prompt,
     )
 
 
