@@ -130,7 +130,14 @@ python app.py
 ```
 Then open **http://127.0.0.1:5000** in your browser, click **Connect Spotify**, and go.
 
-To stop the server, press **Ctrl+C** in the terminal.
+To **switch Spotify accounts**, use the **Sign out** button on the results page (top-right),
+then connect again.
+
+### Stopping the app
+
+In the terminal where it's running, press **Ctrl + C**. That shuts the server down.
+(If you closed that terminal, the server may still be running in the background — reopen a
+terminal and the easiest reset is to close it, or end any lingering `python` process.)
 
 ---
 

@@ -56,6 +56,13 @@ def callback():
     return redirect(url_for("result"))
 
 
+@app.route("/logout")
+def logout():
+    # Clear the session (Spotify token + prompt) so the user can sign out / switch accounts.
+    session.clear()
+    return redirect(url_for("index"))
+
+
 @app.route("/result")
 def result():
     sp = get_spotify()

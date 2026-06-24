@@ -16,6 +16,7 @@ def get_oauth():
         redirect_uri=os.environ["SPOTIPY_REDIRECT_URI"],
         scope=SCOPE,
         cache_handler=FlaskSessionCacheHandler(session),
+        show_dialog=True,  # show Spotify's account/approval screen so users can switch accounts
     )
 
 
