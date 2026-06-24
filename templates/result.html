@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Your Profile</title>
+</head>
+<body>
+  <h1>Welcome, {{ profile.display_name }}!</h1>
+  {% if profile.images %}
+    <img src="{{ profile.images[0].url }}" alt="profile picture" width="120">
+  {% endif %}
+  <p>Spotify user ID: {{ profile.id }}</p>
+  <p><small>Profile data provided by Spotify.</small></p>
+</body>
+</html>

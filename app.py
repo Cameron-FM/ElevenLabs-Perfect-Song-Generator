@@ -1,11 +1,42 @@
-from flask import Flask, render_template
+import os
+from dotenv import load_dotenv
+from flask import Flask, render_template, redirect, url_for, request
+
+from spotify_client import get_oauth, get_spotify
+
+load_dotenv()  # load keys from .env before we use them
 
 app = Flask(__name__)
+app.secret_key = os.environ["FLASK_SECRET_KEY"]  # needed for sessions
 
 
 @app.route("/")
 def index():
     return render_template("index.html")
+
+
+@app.route("/login")
+def login():
+    # Step 2 of the flow: send the user to Spotify's authorize page.
+    auth_url = get_oauth().get_authorize_url()
+    return redirect(auth_url)
+
+
+@app.route("/callback")
+def callback():
+    # Step 4: Spotify redirected back with ?code=...; exchange it for a token.
+    code = request.args.get("code")
+    get_oauth().get_access_token(code)  # caches the token in the session
+    return redirect(url_for("result"))
+
+
+@app.route("/result")
+def result():
+    sp = get_spotify()
+    if sp is None:
+        return redirect(url_for("index"))  # not logged in
+    profile = sp.current_user()  # GET /me
+    return render_template("result.html", profile=profile)
 
 
 if __name__ == "__main__":
