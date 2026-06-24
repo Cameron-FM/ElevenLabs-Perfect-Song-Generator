@@ -16,7 +16,6 @@ def get_oauth():
         redirect_uri=os.environ["SPOTIPY_REDIRECT_URI"],
         scope=SCOPE,
         cache_handler=FlaskSessionCacheHandler(session),
-        show_dialog=True,  # always show the approve screen (handy while testing)
     )
 
 

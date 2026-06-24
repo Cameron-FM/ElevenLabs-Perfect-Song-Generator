@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Loading…</title>
+  <style>
+    body { font-family: system-ui, sans-serif; text-align: center; padding-top: 15vh; }
+    .spinner { width: 48px; height: 48px; margin: 0 auto 1rem; border: 5px solid #ddd;
+               border-top-color: #1db954; border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="spinner"></div>
+  <h2>Loading your Spotify data…</h2>
+  <p>Fetching your top tracks, artists, and audio features — this takes a few seconds.</p>
+  <script>
+    // Re-request the page with ?fetch=1, which runs the slow data fetch server-side.
+    // The browser keeps showing this spinner until that response comes back.
+    window.location.replace("/result?fetch=1");
+  </script>
+</body>
+</html>

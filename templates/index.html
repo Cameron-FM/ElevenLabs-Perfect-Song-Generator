@@ -7,6 +7,10 @@
 <body>
   <h1>🎵 Perfect Song Generator</h1>
   <p>Generate an AI song based on your Spotify listening taste.</p>
-  <a href="/login">Connect Spotify</a>
+  {% if logged_in %}
+    <a href="/result">Continue to your results →</a>
+  {% else %}
+    <a href="/login">Connect Spotify</a>
+  {% endif %}
 </body>
 </html>
