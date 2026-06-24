@@ -4,6 +4,8 @@ from flask import Flask, render_template, redirect, url_for, request
 
 from spotify_client import get_oauth, get_spotify, get_top_tracks, get_top_artists
 
+from reccobeats_client import get_audio_features
+
 load_dotenv()  # load keys from .env before we use them
 
 app = Flask(__name__)
@@ -38,6 +40,12 @@ def result():
     profile = sp.current_user()
     tracks = get_top_tracks(sp)
     artists = get_top_artists(sp)
+
+    # Attach ReccoBeats audio features to each track (keyed by Spotify id).
+    features = get_audio_features([t["id"] for t in tracks])
+    for t in tracks:
+        t["features"] = features.get(t["id"])
+
     return render_template("result.html", profile=profile, tracks=tracks, artists=artists)
 
 

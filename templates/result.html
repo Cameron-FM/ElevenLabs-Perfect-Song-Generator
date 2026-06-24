@@ -16,9 +16,17 @@
   <ol>
     {% for t in tracks %}
       <li>{{ t.name }} — {{ t.artists | join(", ") }}
-          <small>({{ t.release_date[:4] }})</small></li>
+          <small>({{ t.release_date[:4] }})</small>
+          {% if t.features %}
+            <br><small>tempo {{ t.features.tempo | round }} bpm ·
+              energy {{ t.features.energy }} ·
+              danceability {{ t.features.danceability }} ·
+              valence {{ t.features.valence }}</small>
+          {% endif %}
+      </li>
     {% endfor %}
   </ol>
+
 
   <h2>Your Top Artists & Genres</h2>
   <ul>
