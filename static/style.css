@@ -1,0 +1,102 @@
+:root {
+  --green: #1db954;
+  --green-dark: #169c46;
+  --bg: #f4f5f7;
+  --card: #ffffff;
+  --text: #1a1a1a;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  margin: 0;
+  padding: 2rem 1rem;
+}
+
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+h1 { font-size: 1.9rem; margin: 0 0 0.25rem; }
+h2 { font-size: 1.25rem; margin: 1.75rem 0 0.6rem; }
+a { color: var(--green-dark); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.muted { color: var(--muted); font-size: 0.85rem; }
+
+.avatar { border-radius: 50%; vertical-align: middle; margin-right: 0.75rem; }
+
+/* Buttons */
+.btn, button {
+  background: var(--green);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.6rem 1.3rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+.btn:hover, button:hover { background: var(--green-dark); }
+.btn-secondary {
+  background: transparent;
+  color: var(--green-dark);
+  border: 1px solid var(--green);
+}
+.btn-secondary:hover { background: rgba(29,185,84,0.08); }
+
+/* Lists */
+ol, ul { padding-left: 1.3rem; }
+li { margin-bottom: 0.35rem; }
+
+/* Forms */
+textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  resize: vertical;
+}
+select { padding: 0.4rem; border-radius: 6px; border: 1px solid var(--border); }
+label { font-weight: 600; margin-right: 0.75rem; }
+
+audio { width: 100%; margin: 0.5rem 0; }
+
+.song { background: var(--bg); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+
+hr { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+/* Loading overlay + spinner */
+#overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(255,255,255,0.92);
+  flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; z-index: 1000;
+}
+.spinner {
+  width: 48px; height: 48px; margin: 0 auto 1rem;
+  border: 5px solid var(--border); border-top-color: var(--green);
+  border-radius: 50%; animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.center { text-align: center; }
+.error { color: #b91c1c; }

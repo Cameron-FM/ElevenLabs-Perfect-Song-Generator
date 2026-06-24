@@ -3,14 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Your Perfect Song</title>
-  <style>
-    #overlay { display:none; position:fixed; inset:0; background:rgba(255,255,255,0.92);
-               flex-direction:column; align-items:center; justify-content:center;
-               font-family:system-ui, sans-serif; text-align:center; z-index:1000; }
-    .spinner { width:48px; height:48px; margin-bottom:1rem; border:5px solid #ddd;
-               border-top-color:#1db954; border-radius:50%; animation:spin 1s linear infinite; }
-    @keyframes spin { to { transform:rotate(360deg); } }
-  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <div id="overlay">
@@ -18,83 +11,95 @@
     <h2 id="overlay-msg">Working…</h2>
   </div>
 
-  <h1>Welcome, {{ profile.display_name }}!</h1>
-  {% if profile.images %}
-    <img src="{{ profile.images[0].url }}" alt="profile picture" width="120">
-  {% endif %}
-  <p>Spotify user ID: {{ profile.id }}</p>
-  <p><a href="/refresh" onclick="showOverlay('Refreshing your Spotify data…')">🔄 Refresh my Spotify data</a></p>
-  <p><small>Profile data provided by Spotify.</small></p>
+  <div class="container">
 
-  <h2>Your Top Tracks</h2>
-  <ol>
-    {% for t in tracks %}
-      <li>{{ t.name }} — {{ t.artists | join(", ") }}
-          <small>({{ t.release_date[:4] }})</small>
-          {% if t.features %}
-            <br><small>tempo {{ t.features.tempo | round }} bpm ·
-              energy {{ t.features.energy }} ·
-              danceability {{ t.features.danceability }} ·
-              valence {{ t.features.valence }}</small>
-          {% endif %}
-      </li>
-    {% endfor %}
-  </ol>
+    <div class="card">
+      <h1>
+        {% if profile.images %}
+          <img class="avatar" src="{{ profile.images[0].url }}" alt="profile picture" width="56" height="56">
+        {% endif %}
+        Welcome, {{ profile.display_name }}!
+      </h1>
+      <p><a class="btn-secondary btn" href="/refresh" onclick="showOverlay('Refreshing your Spotify data…')">🔄 Refresh my Spotify data</a></p>
+      <p class="muted">Profile and listening data provided by Spotify.</p>
+    </div>
 
-  <h2>Your Top Artists &amp; Genres</h2>
-  <ul>
-    {% for a in artists %}
-      <li><strong>{{ a.name }}</strong>{% if a.genres %} — {{ a.genres | join(", ") }}{% endif %}</li>
-    {% endfor %}
-  </ul>
+    <div class="card">
+      <h2>Your Top Tracks</h2>
+      <ol>
+        {% for t in tracks %}
+          <li>{{ t.name }} — {{ t.artists | join(", ") }}
+              <span class="muted">({{ t.release_date[:4] }})</span>
+              {% if t.features %}
+                <br><span class="muted">tempo {{ t.features.tempo | round }} bpm ·
+                  energy {{ t.features.energy }} ·
+                  danceability {{ t.features.danceability }} ·
+                  valence {{ t.features.valence }}</span>
+              {% endif %}
+          </li>
+        {% endfor %}
+      </ol>
 
-  <h2>Your Taste Profile</h2>
-  <ul>
-    <li><strong>Top genres:</strong> {{ taste.top_genres | join(", ") if taste.top_genres else "—" }}</li>
-    <li><strong>Eras:</strong> {{ taste.eras | join(", ") if taste.eras else "—" }}</li>
-    <li><strong>Average audio features:</strong>
+      <h2>Your Top Artists &amp; Genres</h2>
       <ul>
-        {% for name, value in taste.audio_feature_averages.items() %}
-          <li>{{ name }}: {{ value }}</li>
+        {% for a in artists %}
+          <li><strong>{{ a.name }}</strong>{% if a.genres %} — <span class="muted">{{ a.genres | join(", ") }}</span>{% endif %}</li>
         {% endfor %}
       </ul>
-    </li>
-  </ul>
 
-  <hr>
+      <h2>Your Taste Profile</h2>
+      <ul>
+        <li><strong>Top genres:</strong> {{ taste.top_genres | join(", ") if taste.top_genres else "—" }}</li>
+        <li><strong>Eras:</strong> {{ taste.eras | join(", ") if taste.eras else "—" }}</li>
+        <li><strong>Average audio features:</strong>
+          <ul>
+            {% for name, value in taste.audio_feature_averages.items() %}
+              <li>{{ name }}: {{ value }}</li>
+            {% endfor %}
+          </ul>
+        </li>
+      </ul>
+    </div>
 
-  <h2>Step 1 — Create your AI music prompt</h2>
-  <form action="/prompt" method="post" onsubmit="showOverlay('Asking Claude to write your prompt…')">
-    <input type="hidden" name="taste" value='{{ taste | tojson }}'>
-    <button type="submit">✨ Create my music prompt with Claude</button>
-  </form>
+    <div class="card">
+      <h2>Step 1 — Create your AI music prompt</h2>
+      <form action="/prompt" method="post" onsubmit="showOverlay('Asking Claude to write your prompt…')">
+        <input type="hidden" name="taste" value='{{ taste | tojson }}'>
+        <button type="submit">✨ Create my music prompt with Claude</button>
+      </form>
 
-  {% if music_prompt %}
-    <h2>Step 2 — Review &amp; edit your prompt</h2>
-    <form action="/generate" method="post" onsubmit="showOverlay('Generating your song… (up to ~2 min)')">
-      <textarea name="prompt" rows="5" cols="70">{{ music_prompt }}</textarea>
-      <br>
-      <label>Length:
-        <select name="length_ms">
-          <option value="30000">30 seconds</option>
-          <option value="60000" selected>60 seconds</option>
-          <option value="90000">90 seconds</option>
-        </select>
-      </label>
-      <button type="submit">🎵 Generate my song</button>
-    </form>
-  {% endif %}
+      {% if music_prompt %}
+        <h2>Step 2 — Review &amp; edit your prompt</h2>
+        <form action="/generate" method="post" onsubmit="showOverlay('Generating your song… (up to ~2 min)')">
+          <textarea name="prompt" rows="5">{{ music_prompt }}</textarea>
+          <p>
+            <label>Length:
+              <select name="length_ms">
+                <option value="30000">30 seconds</option>
+                <option value="60000" selected>60 seconds</option>
+                <option value="90000">90 seconds</option>
+              </select>
+            </label>
+          </p>
+          <button type="submit">🎵 Generate my song</button>
+        </form>
+      {% endif %}
+    </div>
 
-  {% if song_history %}
-    <h2>Your Generated Tracks 🎶</h2>
-    {% for song in song_history | reverse %}
-      <div style="margin-bottom:1.5rem; padding:12px; background:#f5f5f5; border-radius:8px;">
-        <audio controls src="{{ url_for('generated_file', filename=song.filename) }}"></audio>
-        <p><a href="{{ url_for('generated_file', filename=song.filename) }}" download>⬇ Download MP3</a></p>
-        <p><small><em>Prompt:</em> {{ song.prompt }}</small></p>
+    {% if song_history %}
+      <div class="card">
+        <h2>Your Generated Tracks 🎶</h2>
+        {% for song in song_history | reverse %}
+          <div class="song">
+            <audio controls src="{{ url_for('generated_file', filename=song.filename) }}"></audio>
+            <p><a href="{{ url_for('generated_file', filename=song.filename) }}" download>⬇ Download MP3</a></p>
+            <p class="muted"><em>Prompt:</em> {{ song.prompt }}</p>
+          </div>
+        {% endfor %}
       </div>
-    {% endfor %}
-  {% endif %}
+    {% endif %}
+
+  </div>
 
   <script>
     // Show a full-screen spinner with a message when the user kicks off a slow action.
