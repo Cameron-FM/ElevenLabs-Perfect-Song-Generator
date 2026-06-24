@@ -130,7 +130,9 @@ def generate():
     # Save this track to the user's history so previous tracks stay available.
     uid = session.get("uid")
     if uid:
-        _SONG_HISTORY.setdefault(uid, []).append({"filename": filename, "prompt": prompt})
+        _SONG_HISTORY.setdefault(uid, []).append(
+            {"filename": filename, "prompt": prompt, "length_ms": length_ms}
+        )
 
     return redirect(url_for("result"))
 

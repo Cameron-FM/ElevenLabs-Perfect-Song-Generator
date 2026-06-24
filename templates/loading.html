@@ -1,16 +1,20 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>Loading…</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfectune AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <div class="container center">
-    <div class="card">
+  <div class="overlay" role="alertdialog" aria-busy="true" aria-live="polite">
+    <div class="overlay__panel">
       <div class="spinner"></div>
-      <h2>Loading your Spotify data…</h2>
-      <p class="muted">Fetching your top tracks, artists, and audio features — this takes a few seconds.</p>
+      <p class="overlay__title">Reading your Spotify…</p>
+      <p class="overlay__msg">Fetching your top tracks, artists, and audio features — this takes a few seconds.</p>
     </div>
   </div>
   <script>
