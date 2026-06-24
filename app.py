@@ -8,6 +8,8 @@ from flask import (
     Flask, render_template, redirect, url_for, request, session, send_from_directory
 )
 
+from spotipy.exceptions import SpotifyException
+
 from spotify_client import get_oauth, get_spotify, get_top_tracks, get_top_artists
 from reccobeats_client import get_audio_features
 from taste_profile import build_taste_profile
@@ -16,6 +18,11 @@ from music_client import generate_track, OUTPUT_DIR
 
 app = Flask(__name__)
 app.secret_key = os.environ["FLASK_SECRET_KEY"]
+
+
+def error_page(message, status=500):
+    """Render a friendly error page instead of a raw stack trace."""
+    return render_template("error.html", message=message), status
 
 # Simple in-memory cache of the heavy Spotify+ReccoBeats data, keyed by Spotify user id.
 # Avoids re-fetching (which is slow) on every page load. Fine for a single-user demo.
@@ -55,7 +62,12 @@ def result():
     if sp is None:
         return redirect(url_for("index"))
 
-    profile = sp.current_user()          # fast: just the profile
+    try:
+        profile = sp.current_user()      # fast: just the profile
+    except SpotifyException:
+        session.clear()                  # token likely expired/revoked → re-auth
+        return redirect(url_for("index"))
+
     uid = profile["id"]
     session["uid"] = uid                 # remember it so /generate can key the history
 
@@ -66,12 +78,18 @@ def result():
         return render_template("loading.html")
 
     if uid not in _DATA_CACHE:
-        tracks = get_top_tracks(sp)
-        artists = get_top_artists(sp)
-        features = get_audio_features([t["id"] for t in tracks])
-        for t in tracks:
-            t["features"] = features.get(t["id"])
-        taste = build_taste_profile(profile, tracks, artists)
+        try:
+            tracks = get_top_tracks(sp)
+            artists = get_top_artists(sp)
+            features = get_audio_features([t["id"] for t in tracks])
+            for t in tracks:
+                t["features"] = features.get(t["id"])
+            taste = build_taste_profile(profile, tracks, artists)
+        except SpotifyException:
+            session.clear()
+            return redirect(url_for("index"))
+        except Exception:
+            return error_page("We couldn't load your Spotify data right now. Please try again in a moment.")
         _DATA_CACHE[uid] = {"tracks": tracks, "artists": artists, "taste": taste}
 
     data = _DATA_CACHE[uid]
@@ -104,7 +122,10 @@ def make_prompt():
     if not taste_json:
         return redirect(url_for("result"))
     taste = json.loads(taste_json)
-    session["music_prompt"] = build_music_prompt(taste)   # the one Claude call
+    try:
+        session["music_prompt"] = build_music_prompt(taste)   # the one Claude call
+    except Exception:
+        return error_page("We couldn't create your music prompt — the AI service may be busy or unavailable. Please try again.")
     session.pop("song_filename", None)   # a fresh prompt invalidates any old song
     return redirect(url_for("result"))
 
@@ -125,7 +146,10 @@ def generate():
         length_ms = 60000
 
     session["music_prompt"] = prompt
-    filename = generate_track(prompt, length_ms=length_ms)
+    try:
+        filename = generate_track(prompt, length_ms=length_ms)
+    except Exception:
+        return error_page("We couldn't generate your song. The prompt may have been rejected, or your ElevenLabs account may be out of credits. Try editing the prompt and generating again.")
 
     # Save this track to the user's history so previous tracks stay available.
     uid = session.get("uid")
@@ -141,6 +165,11 @@ def generate():
 def generated_file(filename):
     # Serve generated mp3s so the browser can stream or download them.
     return send_from_directory(OUTPUT_DIR, filename)
+
+
+@app.errorhandler(404)
+def not_found(_e):
+    return error_page("That page doesn't exist.", status=404)
 
 
 if __name__ == "__main__":

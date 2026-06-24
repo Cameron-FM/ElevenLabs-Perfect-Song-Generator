@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfectune AI — something went wrong</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="wrap" style="padding-top: 12vh;">
+    <div class="card" style="text-align: center; padding: 44px 32px;">
+      <div class="hero__art" style="width: 84px; height: 84px; border-radius: 22px; margin: 0 auto 22px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:40px;height:40px;color:#fff;"><path d="M12 9v4"></path><path d="M12 17h.01"></path><circle cx="12" cy="12" r="10"></circle></svg>
+      </div>
+      <h1 style="margin: 0 0 10px;">Something went wrong</h1>
+      <p class="overlay__msg" style="max-width: 46ch; margin: 0 auto 24px;">{{ message }}</p>
+      <a class="btn btn--primary" href="{{ url_for('result') }}">← Back to your taste</a>
+    </div>
+  </main>
+</body>
+</html>
