@@ -51,8 +51,23 @@ def login():
 
 @app.route("/callback")
 def callback():
+    # Spotify sends ?error=... (e.g. access_denied) instead of a code when the account
+    # isn't allowed to authorize — most often because it's not on the app's allowlist
+    # (Development Mode → User Management). Handle that explicitly.
+    error = request.args.get("error")
     code = request.args.get("code")
-    get_oauth().get_access_token(code)
+    if error or not code:
+        return error_page(
+            "Spotify didn't authorize this account. In Development Mode, only accounts you've "
+            "added under your Spotify app's User Management can sign in. Add this account's email "
+            "there, then try connecting again. "
+            "(Spotify said: " + (error or "no authorization code returned") + ".)",
+            status=400,
+        )
+    try:
+        get_oauth().get_access_token(code)
+    except Exception:
+        return error_page("We couldn't complete the Spotify sign-in. Please try connecting again.")
     return redirect(url_for("result"))
 
 
